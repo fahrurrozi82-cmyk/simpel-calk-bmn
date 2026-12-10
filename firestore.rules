@@ -1,0 +1,235 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny Catch-All)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Reusable Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwnerData(data) {
+      return isSignedIn() && data.ownerId == request.auth.uid;
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidSatkerProfile(data) {
+      return data.keys().hasAll([
+          'ownerId', 'kodeSatker', 'namaSatker', 'kementerian', 'unitEselon1',
+          'kodeWilayah', 'alamat', 'kota', 'email', 'telepon',
+          'kpaNama', 'kpaNip', 'ppkNama', 'ppkNip',
+          'bendaharaNama', 'bendaharaNip', 'operatorBmnNama', 'operatorBmnNip',
+          'jumlahPegawai', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'kodeSatker', 'namaSatker', 'kementerian', 'unitEselon1',
+          'kodeWilayah', 'alamat', 'kota', 'email', 'telepon',
+          'kpaNama', 'kpaNip', 'ppkNama', 'ppkNip',
+          'bendaharaNama', 'bendaharaNip', 'operatorBmnNama', 'operatorBmnNip',
+          'jumlahPegawai', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidString(data.kodeSatker, 1, 32)
+        && isValidString(data.namaSatker, 2, 180)
+        && isValidString(data.kementerian, 2, 180)
+        && isValidString(data.unitEselon1, 2, 180)
+        && isValidString(data.kodeWilayah, 0, 40)
+        && isValidString(data.alamat, 0, 300)
+        && isValidString(data.kota, 0, 80)
+        && isValidString(data.email, 0, 120)
+        && isValidString(data.telepon, 0, 50)
+        && isValidString(data.kpaNama, 0, 120)
+        && isValidString(data.kpaNip, 0, 40)
+        && isValidString(data.ppkNama, 0, 120)
+        && isValidString(data.ppkNip, 0, 40)
+        && isValidString(data.bendaharaNama, 0, 120)
+        && isValidString(data.bendaharaNip, 0, 40)
+        && isValidString(data.operatorBmnNama, 0, 120)
+        && isValidString(data.operatorBmnNip, 0, 40)
+        && data.jumlahPegawai is number
+        && data.jumlahPegawai >= 0
+        && data.jumlahPegawai <= 100000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidReportPeriod(data) {
+      return data.keys().hasAll([
+          'ownerId', 'satkerId', 'periodType', 'periodValue', 'fiscalYear',
+          'title', 'status', 'overallProgress', 'isBalanced', 'reconciledDiff',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'satkerId', 'periodType', 'periodValue', 'fiscalYear',
+          'title', 'status', 'overallProgress', 'isBalanced', 'reconciledDiff',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.satkerId)
+        && data.periodType in ['bulanan', 'triwulanan', 'semesteran', 'tahunan']
+        && data.periodValue is number
+        && data.periodValue >= 1
+        && data.periodValue <= 12
+        && data.fiscalYear is number
+        && data.fiscalYear >= 2020
+        && data.fiscalYear <= 2040
+        && isValidString(data.title, 3, 180)
+        && data.status in ['draft', 'review', 'final']
+        && data.overallProgress is number
+        && data.overallProgress >= 0
+        && data.overallProgress <= 100
+        && data.isBalanced is bool
+        && data.reconciledDiff is number
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidReportModule(data, parentReportId) {
+      return data.keys().hasAll([
+          'ownerId', 'reportId', 'moduleKey', 'summaryValues', 'lineItems', 'narratives', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'reportId', 'moduleKey', 'summaryValues', 'lineItems', 'narratives', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.reportId)
+        && data.reportId == parentReportId
+        && data.moduleKey in [
+          'calk_identitas', 'calk_lra', 'calk_neraca', 'calk_lo', 'calk_lpe', 'calk_catatan',
+          'bmn_ringkasan', 'bmn_persediaan', 'bmn_aset_tetap', 'bmn_lainnya', 'bmn_rekonsiliasi', 'bmn_psp'
+        ]
+        && data.summaryValues is map
+        && data.summaryValues.keys().size() <= 60
+        && data.lineItems is list
+        && data.lineItems.size() <= 100
+        && (data.lineItems.size() == 0 || data.lineItems[0] is map)
+        && data.narratives is map
+        && data.narratives.keys().size() <= 25
+        && data.updatedAt is timestamp;
+    }
+
+    // 4. Collection Rules
+    match /satkerProfiles/{profileId} {
+      allow get: if isValidId(profileId) && isOwnerData(existing());
+      allow list: if isOwnerData(existing());
+      allow create: if isVerifiedUser()
+        && isValidId(profileId)
+        && isValidSatkerProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(profileId)
+        && isOwnerData(existing())
+        && isValidSatkerProfile(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'kodeSatker', 'namaSatker', 'kementerian', 'unitEselon1',
+          'kodeWilayah', 'alamat', 'kota', 'email', 'telepon',
+          'kpaNama', 'kpaNip', 'ppkNama', 'ppkNip',
+          'bendaharaNama', 'bendaharaNip', 'operatorBmnNama', 'operatorBmnNip',
+          'jumlahPegawai', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(profileId) && isOwnerData(existing());
+    }
+
+    match /reportPeriods/{reportId} {
+      allow get: if isValidId(reportId) && isOwnerData(existing());
+      allow list: if isOwnerData(existing());
+      allow create: if isVerifiedUser()
+        && isValidId(reportId)
+        && isValidReportPeriod(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/satkerProfiles/$(incoming().satkerId))
+        && get(/databases/$(database)/documents/satkerProfiles/$(incoming().satkerId)).data.ownerId == request.auth.uid;
+      allow update: if isVerifiedUser()
+        && isValidId(reportId)
+        && isOwnerData(existing())
+        && isValidReportPeriod(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().satkerId == existing().satkerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            existing().status != 'final'
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'periodType', 'periodValue', 'fiscalYear', 'title',
+              'status', 'overallProgress', 'isBalanced', 'reconciledDiff', 'updatedAt'
+            ])
+          ) ||
+          (
+            existing().status == 'final'
+            && incoming().status == 'review'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(reportId) && isOwnerData(existing()) && existing().status != 'final';
+
+      match /modules/{moduleId} {
+        allow get: if isValidId(reportId)
+          && isValidId(moduleId)
+          && isOwnerData(existing())
+          && get(/databases/$(database)/documents/reportPeriods/$(reportId)).data.ownerId == request.auth.uid;
+        allow list: if isOwnerData(existing())
+          && get(/databases/$(database)/documents/reportPeriods/$(reportId)).data.ownerId == request.auth.uid;
+        allow create: if isVerifiedUser()
+          && isValidId(reportId)
+          && isValidId(moduleId)
+          && isValidReportModule(incoming(), reportId)
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/reportPeriods/$(reportId))
+          && get(/databases/$(database)/documents/reportPeriods/$(reportId)).data.ownerId == request.auth.uid
+          && get(/databases/$(database)/documents/reportPeriods/$(reportId)).data.status != 'final';
+        allow update: if isVerifiedUser()
+          && isValidId(reportId)
+          && isValidId(moduleId)
+          && isOwnerData(existing())
+          && isValidReportModule(incoming(), reportId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().reportId == existing().reportId
+          && incoming().moduleKey == existing().moduleKey
+          && incoming().updatedAt == request.time
+          && get(/databases/$(database)/documents/reportPeriods/$(reportId)).data.ownerId == request.auth.uid
+          && get(/databases/$(database)/documents/reportPeriods/$(reportId)).data.status != 'final'
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'summaryValues', 'lineItems', 'narratives', 'updatedAt'
+          ]);
+        allow delete: if isVerifiedUser()
+          && isValidId(reportId)
+          && isValidId(moduleId)
+          && isOwnerData(existing())
+          && get(/databases/$(database)/documents/reportPeriods/$(reportId)).data.ownerId == request.auth.uid
+          && get(/databases/$(database)/documents/reportPeriods/$(reportId)).data.status != 'final';
+      }
+    }
+  }
+}

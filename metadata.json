@@ -1,0 +1,6 @@
+{
+  "name": "SIMPEL CaLK & BMN",
+  "description": "Sistem penyusunan laporan Catatan atas Laporan Keuangan (CaLK) dan Laporan Barang Milik Negara (BMN) pemerintah berbasis periode bulanan, triwulanan, semesteran, dan tahunan dengan monitoring progres serta ekspor otomatis Excel dan PDF resmi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,256 @@
+{
+  "entities": {
+    "SatkerProfile": {
+      "title": "SatkerProfile",
+      "description": "Identitas satuan kerja pemerintah, alamat resmi kop surat, dan pejabat penandatangan CaLK serta BMN.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kodeSatker": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "namaSatker": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 180
+        },
+        "kementerian": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 180
+        },
+        "unitEselon1": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 180
+        },
+        "kodeWilayah": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "alamat": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "kota": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "telepon": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "kpaNama": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "kpaNip": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "ppkNama": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "ppkNip": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "bendaharaNama": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "bendaharaNip": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "operatorBmnNama": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "operatorBmnNip": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "jumlahPegawai": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "kodeSatker",
+        "namaSatker",
+        "kementerian",
+        "unitEselon1",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ReportPeriod": {
+      "title": "ReportPeriod",
+      "description": "Header periode pelaporan CaLK dan BMN (bulanan, triwulanan, semesteran, tahunan) beserta ringkasan status progres dan rekonsiliasi.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "satkerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "periodType": {
+          "type": "string",
+          "enum": ["bulanan", "triwulanan", "semesteran", "tahunan"]
+        },
+        "periodValue": {
+          "type": "number"
+        },
+        "fiscalYear": {
+          "type": "number"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 180
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "review", "final"]
+        },
+        "overallProgress": {
+          "type": "number"
+        },
+        "isBalanced": {
+          "type": "boolean"
+        },
+        "reconciledDiff": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "satkerId",
+        "periodType",
+        "periodValue",
+        "fiscalYear",
+        "title",
+        "status",
+        "overallProgress",
+        "isBalanced",
+        "reconciledDiff",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ReportModule": {
+      "title": "ReportModule",
+      "description": "Modul rincian angka dan narasi CaLK atau LBMN pada suatu periode laporan.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reportId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "moduleKey": {
+          "type": "string",
+          "enum": [
+            "calk_identitas",
+            "calk_lra",
+            "calk_neraca",
+            "calk_lo",
+            "calk_lpe",
+            "calk_catatan",
+            "bmn_ringkasan",
+            "bmn_persediaan",
+            "bmn_aset_tetap",
+            "bmn_lainnya",
+            "bmn_rekonsiliasi",
+            "bmn_psp"
+          ]
+        },
+        "summaryValues": {
+          "type": "object"
+        },
+        "lineItems": {
+          "type": "array"
+        },
+        "narratives": {
+          "type": "object"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "reportId",
+        "moduleKey",
+        "summaryValues",
+        "lineItems",
+        "narratives",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/satkerProfiles/{profileId}": {
+      "schema": {
+        "$ref": "#/entities/SatkerProfile"
+      },
+      "description": "Profil identitas Satker pemilik laporan CaLK dan BMN."
+    },
+    "/reportPeriods/{reportId}": {
+      "schema": {
+        "$ref": "#/entities/ReportPeriod"
+      },
+      "description": "Dokumen induk periode laporan CaLK dan BMN (bulanan, triwulanan, semesteran, tahunan)."
+    },
+    "/reportPeriods/{reportId}/modules/{moduleId}": {
+      "schema": {
+        "$ref": "#/entities/ReportModule"
+      },
+      "description": "Subkoleksi modul terstruktur CaLK dan BMN milik dokumen reportPeriods terkait."
+    }
+  }
+}
