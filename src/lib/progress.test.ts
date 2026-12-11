@@ -43,3 +43,16 @@ test('Blank report starts at low completion and detects unbalanced state once As
   assert.equal(unbalancedProgress.isNeracaBalanced, false);
   assert.ok(unbalancedProgress.validationAlerts.some((a) => a.id === 'neraca-unbalanced'));
 });
+
+test('Default Satker profile and seed reports use sterilized generic institutional values', () => {
+  assert.equal(DEFAULT_SATKER_PROFILE.kodeSatker, '000000');
+  assert.equal(DEFAULT_SATKER_PROFILE.namaSatker, 'Satuan Kerja');
+  assert.equal(DEFAULT_SATKER_PROFILE.kementerian, 'Kementerian/Lembaga Contoh');
+
+  const serializedSeed = JSON.stringify({
+    satker: DEFAULT_SATKER_PROFILE,
+    reports: createSeedReports(),
+  });
+  assert.equal(/psdkp|batam|325156|kelautan|perikanan/i.test(serializedSeed), false);
+});
+

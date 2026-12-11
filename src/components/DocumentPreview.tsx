@@ -59,7 +59,7 @@ export function DocumentPreview({
             Pratinjau Dokumen Resmi Pemerintah (Template A4 CaLK &amp; LBMN)
           </h1>
           <p className="text-xs text-slate-600">
-            Tata letak mengikuti format resmi Kementerian Kelautan dan Perikanan / SAP Akrual.
+            Tata letak mengikuti format resmi {satker.kementerian} / Standar Akuntansi Pemerintahan (SAP Akrual).
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

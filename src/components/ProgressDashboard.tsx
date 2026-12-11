@@ -3,26 +3,52 @@ import {
   ArrowRight,
   CheckCircle2,
   ClipboardCheck,
-  FileSpreadsheet,
-  FileText,
+  Clock,
   Lock,
   Search,
+  ShieldCheck,
   Unlock,
+  X,
 } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
 import { formatPeriodLabel, formatRupiah } from '../lib/calculations.ts';
 import type { ReportProgressSummary } from '../lib/progress.ts';
-import type { ModuleKey, ReportStatus, ReportWorkspaceData, SatkerProfile } from '../lib/types.ts';
+import type {
+  FinalizationRole,
+  ModuleKey,
+  ReportFinalizationInfo,
+  ReportStatus,
+  ReportWorkspaceData,
+  SatkerProfile,
+} from '../lib/types.ts';
 
 interface ProgressDashboardProps {
   report: ReportWorkspaceData;
   satker: SatkerProfile;
   progress: ReportProgressSummary;
   onNavigateModule: (moduleKey: ModuleKey) => void;
-  onStatusChange: (status: ReportStatus) => void;
-  onExportExcel: () => void;
-  onExportPdf: () => void;
+  onStatusChange: (status: ReportStatus, finalization?: ReportFinalizationInfo) => void;
   onOpenPreview: () => void;
+}
+
+const STATUS_BADGE_MAP: Record<ReportStatus, string> = {
+  draft: 'DRAF',
+  review: 'REVIU',
+  final: 'FINAL',
+};
+
+function formatUpdatedTimestamp(iso: string): string {
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) {
+    return '-';
+  }
+  return new Intl.DateTimeFormat('id-ID', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(parsed);
 }
 
 export function ProgressDashboard({
@@ -31,12 +57,15 @@ export function ProgressDashboard({
   progress,
   onNavigateModule,
   onStatusChange,
-  onExportExcel,
-  onExportPdf,
   onOpenPreview,
 }: ProgressDashboardProps) {
   const [groupFilter, setGroupFilter] = useState<'ALL' | 'CaLK' | 'BMN' | 'INCOMPLETE'>('ALL');
   const [searchTerm, setSearchTerm] = useState('');
+
+  const [finalizeModalOpen, setFinalizeModalOpen] = useState(false);
+  const [selectedRole, setSelectedRole] = useState<FinalizationRole | ''>('');
+  const [finalizationNote, setFinalizationNote] = useState('');
+  const [finalizeError, setFinalizeError] = useState<string | null>(null);
 
   const periodInfo = formatPeriodLabel(report.periodType, report.periodValue, report.fiscalYear);
 
@@ -63,6 +92,50 @@ export function ProgressDashboard({
     final: 'Final & Terkunci',
   };
 
+  const roleOptions: Array<{ value: FinalizationRole; title: string; holder: string }> = [
+    {
+      value: 'Operator',
+      title: 'Operator SAKTI / SIMAK-BMN',
+      holder: satker.operatorBmnNama || 'Operator Penyusun',
+    },
+    {
+      value: 'PPK',
+      title: 'Pejabat Pembuat Komitmen (PPK)',
+      holder: satker.ppkNama || 'Pejabat Pembuat Komitmen',
+    },
+    {
+      value: 'KPA',
+      title: 'Kuasa Pengguna Anggaran (KPA)',
+      holder: satker.kpaNama || 'Kepala Satuan Kerja',
+    },
+  ];
+
+  const handleOpenFinalizeModal = () => {
+    setSelectedRole('');
+    setFinalizationNote('');
+    setFinalizeError(null);
+    setFinalizeModalOpen(true);
+  };
+
+  const handleConfirmFinalize = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmedNote = finalizationNote.trim();
+    if (!selectedRole && trimmedNote.length === 0) {
+      setFinalizeError(
+        'Pilih peran pengesah (Operator / PPK / KPA) atau masukkan catatan pengesahan sebelum mengunci laporan.',
+      );
+      return;
+    }
+
+    const resolvedRole: FinalizationRole = selectedRole || 'Operator';
+    onStatusChange('final', {
+      role: resolvedRole,
+      note: trimmedNote,
+      finalizedAtIso: new Date().toISOString(),
+    });
+    setFinalizeModalOpen(false);
+  };
+
   return (
     <div className="space-y-6">
       {/* Header Konteks Periode & Aksi Status */}
@@ -73,14 +146,34 @@ export function ProgressDashboard({
             <span className="text-slate-300">/</span>
             <span className="font-mono">{satker.kodeSatker}</span>
             <span className="text-slate-300">/</span>
-            <span>{statusTextMap[report.status]}</span>
+            <span
+              className={`border px-1.5 py-0.5 text-[11px] font-bold ${
+                report.status === 'final'
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                  : report.status === 'review'
+                    ? 'border-blue-200 bg-blue-50 text-blue-900'
+                    : 'border-slate-200 bg-slate-100 text-slate-700'
+              }`}
+            >
+              {STATUS_BADGE_MAP[report.status]}
+            </span>
+            <span className="text-slate-600 normal-case">{statusTextMap[report.status]}</span>
           </div>
           <h1 className="mt-1 text-xl font-bold text-slate-900">
             Dashboard Monitoring Progres Penyusunan CaLK &amp; BMN
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            {satker.namaSatker} — {periodInfo.endingDateText}
+            {satker.namaSatker} ({satker.kodeSatker}) — {periodInfo.endingDateText}
           </p>
+          {report.status === 'final' && report.finalization && (
+            <div className="mt-2 inline-flex flex-wrap items-center gap-1.5 border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs text-emerald-900">
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-700" />
+              <span>
+                Disahkan oleh <strong>{report.finalization.role}</strong>
+                {report.finalization.note ? ` — "${report.finalization.note}"` : ''}
+              </span>
+            </div>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -96,7 +189,7 @@ export function ProgressDashboard({
               </button>
               <button
                 type="button"
-                onClick={() => onStatusChange('final')}
+                onClick={handleOpenFinalizeModal}
                 disabled={!progress.isReadyToExport}
                 title={
                   progress.isReadyToExport
@@ -211,26 +304,21 @@ export function ProgressDashboard({
               <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600" />
             )}
             <span className="text-sm font-bold text-slate-900">
-              {progress.isReadyToExport ? 'Valid & Siap Ekspor' : `${progress.validationAlerts.length} Temuan Validasi`}
+              {progress.isReadyToExport
+                ? 'Valid & Siap Ekspor'
+                : `${progress.validationAlerts.length} Temuan Validasi`}
             </span>
           </div>
-          <div className="mt-3 flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onExportExcel}
-              className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 border border-slate-300 bg-white px-2.5 text-xs font-semibold whitespace-nowrap text-slate-800 hover:bg-slate-50"
-            >
-              <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-700" />
-              Excel
-            </button>
-            <button
-              type="button"
-              onClick={onExportPdf}
-              className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 bg-blue-900 px-2.5 text-xs font-semibold whitespace-nowrap text-white hover:bg-blue-800"
-            >
-              <FileText className="h-3.5 w-3.5" />
-              PDF Resmi
-            </button>
+          <div className="mt-3 space-y-1 border-t border-slate-100 pt-2.5 text-xs">
+            <div className="font-semibold text-slate-700">
+              {progress.isReadyToExport
+                ? 'Format Standar A4 • Siap Cetak'
+                : 'Format Standar A4 • Menunggu Validasi'}
+            </div>
+            <div className="flex items-center gap-1.5 font-mono text-[11px] text-slate-500 tabular-nums">
+              <Clock className="h-3 w-3 shrink-0 text-slate-400" />
+              <span>Diperbarui: {formatUpdatedTimestamp(report.updatedAtIso)}</span>
+            </div>
           </div>
         </div>
       </div>
@@ -239,10 +327,10 @@ export function ProgressDashboard({
       <section className="border border-slate-200 bg-white">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/70 px-5 py-3.5">
           <div>
-            <h2 className="text-sm font-bold text-slate-900">
+            <h2 className="text-base font-bold text-slate-900">
               Validasi Silang Akuntansi &amp; Rekonsiliasi BMN
             </h2>
-            <p className="text-xs text-slate-600">
+            <p className="mt-0.5 text-sm text-slate-600">
               Pemeriksaan otomatis keseimbangan Neraca, sinkronisasi LPE, persediaan, dan Tabel 65.
             </p>
           </div>
@@ -324,6 +412,7 @@ export function ProgressDashboard({
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Cari bab atau item..."
+                aria-label="Cari bab atau item"
                 className="h-9 w-48 border border-slate-300 bg-white pr-3 pl-8 text-xs text-slate-900 focus:border-blue-800 focus:outline-none"
               />
             </div>
@@ -358,13 +447,13 @@ export function ProgressDashboard({
           <table className="w-full border-collapse text-left text-xs">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold tracking-wide text-slate-600 uppercase">
-                <th className="px-5 py-3">Kode</th>
-                <th className="px-4 py-3">Bagian Laporan</th>
-                <th className="px-4 py-3">Kelompok</th>
-                <th className="px-4 py-3 text-right">Item Terisi</th>
-                <th className="w-44 px-4 py-3">Progres</th>
-                <th className="px-4 py-3">Status &amp; Catatan Kekurangan</th>
-                <th className="px-5 py-3 text-right">Aksi</th>
+                <th className="px-4 py-3">Kode</th>
+                <th className="px-3 py-3">Bagian Laporan</th>
+                <th className="px-3 py-3">Kelompok</th>
+                <th className="px-3 py-3 text-right whitespace-nowrap">Item Terisi</th>
+                <th className="w-36 px-3 py-3">Progres</th>
+                <th className="min-w-[300px] px-4 py-3">Status &amp; Catatan Kekurangan</th>
+                <th className="px-4 py-3 text-right">Aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
@@ -384,26 +473,28 @@ export function ProgressDashboard({
                         : mod.status === 'kosong'
                           ? 'Belum Diisi'
                           : 'Sebagian Terisi';
-                  const statusColor =
+                  const statusBadgeStyle =
                     mod.status === 'lengkap'
-                      ? 'text-emerald-700'
+                      ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                       : mod.status === 'perlu_perbaikan'
-                        ? 'text-red-700'
+                        ? 'border-red-200 bg-red-50 text-red-700'
                         : mod.status === 'kosong'
-                          ? 'text-slate-500'
-                          : 'text-amber-700';
+                          ? 'border-slate-200 bg-slate-100 text-slate-600'
+                          : 'border-amber-200 bg-amber-50 text-amber-800';
+                  const isCompleteClean =
+                    mod.status === 'lengkap' && mod.percent === 100 && mod.missingItems.length === 0;
 
                   return (
                     <tr key={mod.moduleKey} className="hover:bg-slate-50/80">
-                      <td className="px-5 py-3 font-mono font-semibold text-slate-700">
+                      <td className="px-4 py-3 font-mono font-semibold whitespace-nowrap text-slate-700">
                         {mod.code}
                       </td>
-                      <td className="px-4 py-3 font-semibold text-slate-900">{mod.label}</td>
-                      <td className="px-4 py-3 font-medium text-slate-600">{mod.group}</td>
-                      <td className="px-4 py-3 text-right font-mono text-slate-700 tabular-nums">
+                      <td className="px-3 py-3 font-semibold text-slate-900">{mod.label}</td>
+                      <td className="px-3 py-3 font-medium text-slate-600">{mod.group}</td>
+                      <td className="px-3 py-3 text-right font-mono text-slate-700 tabular-nums">
                         {mod.completedChecks}/{mod.totalChecks}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-3 py-3">
                         <div className="flex items-center gap-2">
                           <div className="h-2 flex-1 bg-slate-100">
                             <div
@@ -423,14 +514,25 @@ export function ProgressDashboard({
                         </div>
                       </td>
                       <td className="px-4 py-3">
-                        <div className={`font-semibold ${statusColor}`}>{statusLabel}</div>
+                        <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+                          <span
+                            className={`inline-flex shrink-0 items-center border px-2 py-0.5 text-[11px] font-semibold ${statusBadgeStyle}`}
+                          >
+                            {statusLabel}
+                          </span>
+                          {isCompleteClean && (
+                            <span className="text-xs whitespace-nowrap text-slate-500">
+                              ✓ Sesuai &amp; Tidak ada catatan kekurangan
+                            </span>
+                          )}
+                        </div>
                         {mod.missingItems.length > 0 && (
-                          <div className="mt-0.5 text-[11px] text-slate-500">
+                          <div className="mt-1 text-[11px] text-slate-500">
                             Belum lengkap: {mod.missingItems.join('; ')}
                           </div>
                         )}
                       </td>
-                      <td className="px-5 py-3 text-right">
+                      <td className="px-4 py-3 text-right">
                         <button
                           type="button"
                           onClick={() => onNavigateModule(mod.moduleKey)}
@@ -447,6 +549,127 @@ export function ProgressDashboard({
           </table>
         </div>
       </section>
+
+      {/* Modal Konfirmasi Keamanan Finalisasi Laporan */}
+      {finalizeModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="finalize-modal-title"
+            className="w-full max-w-xl border border-slate-300 bg-white"
+          >
+            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+              <div className="flex items-center gap-2">
+                <Lock className="h-4 w-4 text-blue-900" />
+                <h2 id="finalize-modal-title" className="text-base font-bold text-slate-900">
+                  Konfirmasi Finalisasi &amp; Penguncian Laporan
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setFinalizeModalOpen(false)}
+                aria-label="Tutup Modal Finalisasi"
+                className="inline-flex h-8 w-8 items-center justify-center text-slate-400 hover:text-slate-700"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleConfirmFinalize} className="space-y-4 p-5">
+              <div className="border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                Setelah dikunci menjadi status <strong>FINAL</strong>, seluruh angka dan narasi CaLK
+                serta BMN untuk periode <strong>{periodInfo.shortLabel}</strong> tidak dapat
+                diubah hingga kunci dibuka kembali untuk revisi.
+              </div>
+
+              <fieldset className="space-y-2">
+                <legend className="text-xs font-bold tracking-wide text-slate-700 uppercase">
+                  Pilih Peran Pengesah
+                </legend>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                  {roleOptions.map((opt) => {
+                    const checked = selectedRole === opt.value;
+                    return (
+                      <label
+                        key={opt.value}
+                        className={`flex cursor-pointer flex-col border p-3 transition-colors ${
+                          checked
+                            ? 'border-blue-900 bg-blue-50 text-blue-950'
+                            : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="radio"
+                            name="finalizationRole"
+                            value={opt.value}
+                            checked={checked}
+                            onChange={() => {
+                              setSelectedRole(opt.value);
+                              setFinalizeError(null);
+                            }}
+                            className="h-4 w-4 accent-blue-900"
+                          />
+                          <span className="text-xs font-bold">{opt.value}</span>
+                        </div>
+                        <span className="mt-1 text-[11px] font-medium text-slate-600">
+                          {opt.title}
+                        </span>
+                        <span className="mt-0.5 truncate text-[11px] text-slate-500">
+                          {opt.holder}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </fieldset>
+
+              <label className="block">
+                <span className="mb-1.5 block text-xs font-bold tracking-wide text-slate-700 uppercase">
+                  Catatan Pengesahan
+                </span>
+                <textarea
+                  rows={3}
+                  value={finalizationNote}
+                  onChange={(e) => {
+                    setFinalizationNote(e.target.value);
+                    if (finalizeError) setFinalizeError(null);
+                  }}
+                  placeholder="Contoh: Telah direviu dan sesuai dengan dokumen sumber SAKTI / SIMAN serta rekonsiliasi KPPN."
+                  className="w-full border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-blue-800 focus:outline-none"
+                />
+              </label>
+
+              {finalizeError && (
+                <div
+                  role="alert"
+                  className="border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700"
+                >
+                  {finalizeError}
+                </div>
+              )}
+
+              <div className="flex items-center justify-end gap-2 border-t border-slate-200 pt-4">
+                <button
+                  type="button"
+                  onClick={() => setFinalizeModalOpen(false)}
+                  className="inline-flex h-10 items-center border border-slate-300 bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  className="inline-flex h-10 items-center gap-2 bg-blue-900 px-4 text-xs font-semibold text-white hover:bg-blue-800"
+                >
+                  <Lock className="h-3.5 w-3.5" />
+                  Kunci &amp; Finalisasi
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import {
   CalendarRange,
   Check,
   Cloud,
+  CloudOff,
   CloudUpload,
   FileSpreadsheet,
   FileText,
@@ -42,12 +43,19 @@ import { createBlankReportWorkspace } from './lib/seedData.ts';
 import type {
   ModuleKey,
   PeriodType,
+  ReportFinalizationInfo,
   ReportStatus,
   ReportWorkspaceData,
   SatkerProfile,
 } from './lib/types.ts';
 
 type MainSection = 'dashboard' | 'calk' | 'bmn' | 'import' | 'preview' | 'satker';
+
+const STATUS_BADGE_LABEL: Record<ReportStatus, string> = {
+  draft: 'DRAF',
+  review: 'REVIU',
+  final: 'FINAL',
+};
 
 export default function App() {
   const initialLocal = useMemo(() => loadLocalWorkspace(), []);
@@ -163,13 +171,26 @@ export default function App() {
     }
   };
 
-  const handleStatusChange = (nextStatus: ReportStatus) => {
-    handleUpdateActiveReport((prev) => ({ ...prev, status: nextStatus }));
+  const handleStatusChange = (
+    nextStatus: ReportStatus,
+    finalization?: ReportFinalizationInfo,
+  ) => {
+    handleUpdateActiveReport((prev) => ({
+      ...prev,
+      status: nextStatus,
+      finalization: nextStatus === 'final' ? finalization : undefined,
+    }));
     const labelMap: Record<ReportStatus, string> = {
       draft: 'Draf Penyusunan',
       review: 'Siap Reviu Internal',
       final: 'Final & Terkunci',
     };
+    if (nextStatus === 'final' && finalization) {
+      showToast(
+        `Status laporan diperbarui menjadi FINAL oleh ${finalization.role}.`,
+      );
+      return;
+    }
     showToast(`Status laporan diperbarui menjadi: ${labelMap[nextStatus]}`);
   };
 
@@ -428,7 +449,9 @@ export default function App() {
                   </div>
                   <div className="mt-1 flex items-center justify-between text-[11px] text-slate-400">
                     <span>{pInfo.periodKindBadge}</span>
-                    <span className="uppercase">{rep.status}</span>
+                    <span className="font-semibold uppercase">
+                      {STATUS_BADGE_LABEL[rep.status]}
+                    </span>
                   </div>
                 </button>
               );
@@ -522,6 +545,19 @@ export default function App() {
               <span className="truncate font-bold text-blue-900">
                 {sectionTitleMap[section]}
               </span>
+              {activeReport && (
+                <span
+                  className={`hidden shrink-0 border px-2 py-0.5 text-[11px] font-bold uppercase md:inline-flex ${
+                    activeReport.status === 'final'
+                      ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                      : activeReport.status === 'review'
+                        ? 'border-blue-200 bg-blue-50 text-blue-900'
+                        : 'border-slate-200 bg-slate-100 text-slate-700'
+                  }`}
+                >
+                  {STATUS_BADGE_LABEL[activeReport.status]}
+                </span>
+              )}
             </div>
           </div>
 
@@ -557,6 +593,23 @@ export default function App() {
           </div>
         </header>
 
+        {/* Indikator Mode Lokal saat belum masuk Google/Cloud */}
+        {!user && (
+          <div className="no-print border-b border-amber-200 bg-amber-50/75 px-4 py-2 sm:px-6">
+            <div className="mx-auto flex max-w-7xl items-center">
+              <div
+                role="status"
+                className="inline-flex items-center gap-2 border border-amber-200 bg-amber-100/80 px-2.5 py-1 text-xs font-medium text-amber-900"
+              >
+                <CloudOff className="h-3.5 w-3.5 shrink-0 text-amber-700" />
+                <span>
+                  Mode Lokal (Data tersimpan di browser ini. Masuk Google untuk sinkronisasi otomatis)
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Konten Utama */}
         <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
           {!activeReport || !progress ? (
@@ -583,8 +636,6 @@ export default function App() {
                   progress={progress}
                   onNavigateModule={handleNavigateModule}
                   onStatusChange={handleStatusChange}
-                  onExportExcel={handleExportExcel}
-                  onExportPdf={handleExportPdf}
                   onOpenPreview={() => setSection('preview')}
                 />
               )}
@@ -592,6 +643,7 @@ export default function App() {
               {section === 'calk' && (
                 <CaLKEditor
                   report={activeReport}
+                  satkerKode={satker.kodeSatker}
                   activeTab={calkTab}
                   onSelectTab={setCalkTab}
                   onChange={handleUpdateActiveReport}

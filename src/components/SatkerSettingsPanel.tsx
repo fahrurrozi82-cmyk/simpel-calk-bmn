@@ -1,5 +1,5 @@
 import { Save } from 'lucide-react';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import type { SatkerProfile } from '../lib/types.ts';
 import { SectionPanel, TextField } from './FormControls.tsx';
 
@@ -11,6 +11,10 @@ interface SatkerSettingsPanelProps {
 export function SatkerSettingsPanel({ satker, onSave }: SatkerSettingsPanelProps) {
   const [draft, setDraft] = useState<SatkerProfile>(satker);
   const [savedFlag, setSavedFlag] = useState(false);
+
+  useEffect(() => {
+    setDraft(satker);
+  }, [satker]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

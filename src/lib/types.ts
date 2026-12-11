@@ -307,6 +307,14 @@ export interface BmnPspPengelolaanData {
   langkahStrategis: string;
 }
 
+export type FinalizationRole = 'Operator' | 'PPK' | 'KPA';
+
+export interface ReportFinalizationInfo {
+  role: FinalizationRole;
+  note: string;
+  finalizedAtIso: string;
+}
+
 export interface ReportWorkspaceData {
   id: string;
   ownerId: string;
@@ -316,6 +324,7 @@ export interface ReportWorkspaceData {
   fiscalYear: number;
   title: string;
   status: ReportStatus;
+  finalization?: ReportFinalizationInfo;
   identitas: IdentitasCaLK;
   lra: LraData;
   neraca: NeracaData;

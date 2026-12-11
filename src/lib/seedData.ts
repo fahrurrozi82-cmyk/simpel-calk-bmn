@@ -7,26 +7,26 @@ import type {
 } from './types.ts';
 
 export const DEFAULT_SATKER_PROFILE: SatkerProfile = {
-  id: 'satker-psdkp-batam-325156',
+  id: 'satker-default-000000',
   ownerId: 'local-demo-user',
-  kodeSatker: '325156',
-  namaSatker: 'Pangkalan PSDKP Batam',
-  kementerian: 'Kementerian Kelautan dan Perikanan',
-  unitEselon1: 'Direktorat Jenderal Pengawasan Sumber Daya Kelautan dan Perikanan',
-  kodeWilayah: '032.05.0700.325156.000.KD',
-  alamat: 'Jl. Trans Barelang Jembatan II Pulau Nipah, Kel. Setokok, Kec. Bulang',
-  kota: 'Batam, Kepulauan Riau',
-  email: 'psdkp.batam@kkp.go.id',
-  telepon: '(0778) 7367294',
-  kpaNama: 'Semuel Sandi Rundupadang, S.St.Pi, M.Si',
-  kpaNip: '198103292005021002',
-  ppkNama: 'Rizky Pratama, S.Pi., M.M.',
-  ppkNip: '198604152010121004',
-  bendaharaNama: 'Siti Aminah, S.E.',
-  bendaharaNip: '199007122014032002',
-  operatorBmnNama: 'Andi Wijaya, A.Md.',
-  operatorBmnNip: '199311052018011001',
-  jumlahPegawai: 151,
+  kodeSatker: '000000',
+  namaSatker: 'Satuan Kerja',
+  kementerian: 'Kementerian/Lembaga Contoh',
+  unitEselon1: 'Direktorat Jenderal / Unit Eselon I Contoh',
+  kodeWilayah: '000.00.0000.000000.000.KD',
+  alamat: 'Jl. Merdeka Nomor 1, Komplek Perkantoran Pemerintah',
+  kota: 'Kota Contoh',
+  email: 'satker@instansi.go.id',
+  telepon: '(021) 0000-0000',
+  kpaNama: 'Nama Kuasa Pengguna Anggaran',
+  kpaNip: '198001012005011001',
+  ppkNama: 'Nama Pejabat Pembuat Komitmen',
+  ppkNip: '198501012010121001',
+  bendaharaNama: 'Nama Bendahara Pengeluaran',
+  bendaharaNip: '199001012014032001',
+  operatorBmnNama: 'Nama Operator BMN / SAKTI',
+  operatorBmnNip: '199301012018011001',
+  jumlahPegawai: 120,
 };
 
 const PREV_NERACA_AUDITED_2025: NeracaValues = {
@@ -80,18 +80,18 @@ export function createSeedReports(
     status: 'review',
     updatedAtIso: '2026-07-14T10:30:00.000Z',
     identitas: {
-      nomorSptjm: 'B-1042/PSDKP.BATAM/KU.110/VII/2026',
+      nomorSptjm: 'B-001/SATKER-000000/KU.110/VII/2026',
       tanggalLaporan: '2026-07-15',
-      kotaPenetapan: 'Batam',
+      kotaPenetapan: 'Kota Contoh',
       tahunSebelumnya: 2025,
       kataPengantar:
-        'Puji syukur kami panjatkan kehadirat Tuhan Yang Maha Esa atas tersusunnya Catatan atas Laporan Keuangan (CaLK) Pangkalan Pengawasan Sumber Daya Kelautan dan Perikanan Batam untuk periode yang berakhir tanggal 30 Juni 2026 sesuai Standar Akuntansi Pemerintahan (PP Nomor 71 Tahun 2010) berbasis akrual melalui aplikasi SAKTI.',
+        'Puji syukur kami panjatkan kehadirat Tuhan Yang Maha Esa atas tersusunnya Catatan atas Laporan Keuangan (CaLK) Satuan Kerja (000000) untuk periode yang berakhir tanggal 30 Juni 2026 sesuai Standar Akuntansi Pemerintahan (PP Nomor 71 Tahun 2010) berbasis akrual melalui aplikasi SAKTI.',
       pernyataanTanggungJawab:
-        'Laporan Keuangan Pangkalan PSDKP Batam (Kode Satker 325156) Semester I Tahun Anggaran 2026 yang terdiri dari Laporan Realisasi Anggaran, Neraca, Laporan Operasional, Laporan Perubahan Ekuitas, dan Catatan atas Laporan Keuangan telah disusun berdasarkan sistem pengendalian intern yang memadai dan menyajikan secara wajar sesuai Standar Akuntansi Pemerintahan.',
+        'Laporan Keuangan Satuan Kerja (Kode Satker 000000) Semester I Tahun Anggaran 2026 yang terdiri dari Laporan Realisasi Anggaran, Neraca, Laporan Operasional, Laporan Perubahan Ekuitas, dan Catatan atas Laporan Keuangan telah disusun berdasarkan sistem pengendalian intern yang memadai dan menyajikan secara wajar sesuai Standar Akuntansi Pemerintahan.',
       ringkasanNarasi:
         'Pada Semester I TA 2026, realisasi belanja mencapai 48,54% dari pagu DIPA efektif sebesar Rp 39.200.000.000,00. Posisi Neraca per 30 Juni 2026 mencatat total aset neto Rp 98.683.150.000,00 dengan kewajiban jangka pendek Rp 146.150.000,00 dan ekuitas akhir Rp 98.537.000.000,00.',
       pendekatanPenyusunan:
-        'Penyusunan laporan keuangan dilakukan secara berjenjang oleh Unit Akuntansi Kuasa Pengguna Anggaran (UAKPA) bersama Unit Akuntansi Kuasa Pengguna Barang (UAKPB) melalui rekonsiliasi internal dan eksternal dengan KPPN Batam.',
+        'Penyusunan laporan keuangan dilakukan secara berjenjang oleh Unit Akuntansi Kuasa Pengguna Anggaran (UAKPA) bersama Unit Akuntansi Kuasa Pengguna Barang (UAKPB) melalui rekonsiliasi internal dan eksternal dengan KPPN mitra kerja.',
       basisAkuntansi:
         'Basis akuntansi yang diterapkan adalah basis kas untuk pengakuan pendapatan dan belanja pada LRA, serta basis akrual untuk pengakuan aset, kewajiban, ekuitas, pendapatan-LO, dan beban pada Neraca dan Laporan Operasional.',
       dasarPengukuran:
@@ -116,39 +116,39 @@ export function createSeedReports(
       bansosRealisasi: 0,
       bansosPrevRealisasi: 0,
       catatanLra:
-        'Realisasi PNBP berasal dari denda administratif pelanggaran perikanan dan jasa pemanfaatan BMN. Belanja Pegawai dan Belanja Barang telah terserap proporsional untuk gaji 151 pegawai serta operasional kapal pengawas KP. Hiu 03, KP. Hiu 17, dan 11 speedboat.',
+        'Realisasi PNBP berasal dari penerimaan layanan fungsional dan pemanfaatan BMN. Belanja Pegawai dan Belanja Barang telah terserap proporsional untuk gaji pegawai serta operasional kendaraan dan sarana kerja satuan kerja.',
       revisiDipa: [
         {
           id: 'dipa-0',
           revisiKe: 'DIPA Awal',
           tanggal: '2025-11-29',
-          nomorSpDipa: 'SP DIPA-032.05.2.325156/2026',
-          digitalStamp: 'DS-325156-2026-0001',
+          nomorSpDipa: 'SP DIPA-000.00.2.000000/2026',
+          digitalStamp: 'DS-000000-2026-0001',
           paguAnggaran: 39_200_000_000,
         },
         {
           id: 'dipa-1',
           revisiKe: 'Revisi ke-1',
           tanggal: '2026-03-18',
-          nomorSpDipa: 'SP DIPA-032.05.2.325156/2026 (Rev-1)',
-          digitalStamp: 'DS-325156-2026-0148',
+          nomorSpDipa: 'SP DIPA-000.00.2.000000/2026 (Rev-1)',
+          digitalStamp: 'DS-000000-2026-0148',
           paguAnggaran: 39_200_000_000,
         },
       ],
       prioritasNasional: [
         {
           id: 'ro-1',
-          kodeRo: '2469.QEA.001',
-          uraianRo: 'Operasi Pengawasan Kapal Pengawas Perikanan WPPNRI 711',
+          kodeRo: '1000.QEA.001',
+          uraianRo: 'Operasional Layanan Teknis & Pemantauan Lapangan Satuan Kerja',
           anggaran: 12_400_000_000,
           realisasi: 6_350_000_000,
           targetVolume: '120',
-          capaianVolume: '64 Hari Operasi',
+          capaianVolume: '64 Kegiatan',
         },
         {
           id: 'ro-2',
-          kodeRo: '2469.QEA.004',
-          uraianRo: 'Penanganan Pelanggaran Tindak Pidana Kelautan & Perikanan',
+          kodeRo: '1000.QEA.004',
+          uraianRo: 'Penanganan Administrasi & Penegakan Kepatuhan Operasional',
           anggaran: 3_150_000_000,
           realisasi: 1_490_000_000,
           targetVolume: '24',
@@ -193,20 +193,20 @@ export function createSeedReports(
         ...PREV_NERACA_AUDITED_2025,
       },
       catatanNeraca:
-        'Aset Lancar didominasi persediaan BBM dan suku cadang kapal pengawas senilai Rp 486.250.000,00. Tanah tersebar di 11 bidang pada Pulau Nipah Batam, Satwas Natuna, Satwas Anambas, dan Satwas Bintan. Aset Lain-lain mencakup 411 unit BMN rusak berat yang dihentikan dari penggunaan operasional aktif.',
+        'Aset Lancar didominasi persediaan BBM dan suku cadang operasional senilai Rp 486.250.000,00. Tanah tersebar di 11 bidang pada lokasi kantor induk dan unit layanan wilayah kerja. Aset Lain-lain mencakup 411 unit BMN rusak berat yang dihentikan dari penggunaan operasional aktif.',
       daftarTanah: [
         {
           id: 'tnh-1',
           kodeBarang: '2.01.01.04.001',
-          lokasi: 'Komplek Pangkalan PSDKP Pulau Nipah, Kel. Setokok, Batam',
+          lokasi: 'Komplek Kantor Induk Satuan Kerja, Wilayah I',
           luasM2: 42_500,
           nilaiPerolehan: 32_450_000_000,
-          statusSertifikat: 'SHP a.n. Pemerintah RI cq. KKP',
+          statusSertifikat: 'SHP a.n. Pemerintah RI',
         },
         {
           id: 'tnh-2',
           kodeBarang: '2.01.01.04.001',
-          lokasi: 'Pos/Satwas PSDKP Ranai, Kab. Natuna',
+          lokasi: 'Unit Layanan Wilayah Kerja II',
           luasM2: 4_800,
           nilaiPerolehan: 8_200_000_000,
           statusSertifikat: 'Proses Balik Nama Sertifikat',
@@ -214,24 +214,24 @@ export function createSeedReports(
         {
           id: 'tnh-3',
           kodeBarang: '2.01.01.04.001',
-          lokasi: 'Pos Pengawasan Tarempa, Kab. Kep. Anambas',
+          lokasi: 'Pos Pelayanan Wilayah Kerja III',
           luasM2: 2_600,
           nilaiPerolehan: 6_200_000_000,
-          statusSertifikat: 'SHP a.n. Pemerintah RI cq. KKP',
+          statusSertifikat: 'SHP a.n. Pemerintah RI',
         },
       ],
       daftarUtang: [
         {
           id: 'utg-1',
-          nomorDokumen: 'SPP-0412/325156/2026',
-          uraian: 'Pemeliharaan Berkala Mesin Kapal KP. Hiu 03',
+          nomorDokumen: 'SPP-0412/000000/2026',
+          uraian: 'Pemeliharaan Berkala Sarana Operasional Unit I',
           nilai: 84_500_000,
           kategori: 'SPP Belum SP2D',
         },
         {
           id: 'utg-2',
-          nomorDokumen: 'BAST-0198/PSDKP.BTM/2026',
-          uraian: 'Pengadaan Alat Tulis & Bahan Operasional Pos Pengawasan',
+          nomorDokumen: 'BAST-0198/SATKER/2026',
+          uraian: 'Pengadaan Alat Tulis & Bahan Operasional Kantor',
           nilai: 32_400_000,
           kategori: 'SPBy/BAST Belum Ditagihkan',
         },
@@ -311,33 +311,33 @@ export function createSeedReports(
       pengesahanHibah: 0,
       prevAntarEntitasTotal: 17_650_000_000,
       catatanLpe:
-        'Kenaikan ekuitas dari transaksi antar entitas berasal dari Ditagihkan ke Entitas Lain (DDEL) atas realisasi SP2D belanja sebesar Rp 19.850.000.000 dikurangi Diterima dari Entitas Lain (DKEL) setoran PNBP Rp 1.425.000.000 serta transfer masuk peralatan pengawasan.',
+        'Kenaikan ekuitas dari transaksi antar entitas berasal dari Ditagihkan ke Entitas Lain (DDEL) atas realisasi SP2D belanja sebesar Rp 19.850.000.000 dikurangi Diterima dari Entitas Lain (DKEL) setoran PNBP Rp 1.425.000.000 serta transfer masuk peralatan operasional.',
     },
     catatanLain: {
       penggunaanBbm: [
         {
           id: 'bbm-1',
-          namaArmada: 'KP. Hiu 03',
+          namaArmada: 'Armada Operasional 01',
           jenisBbm: 'Biosolar Non-Subsidi / HSD',
           volumeLiter: 84_500,
           nilaiRupiah: 1_183_000_000,
-          keterangan: 'Patroli WPPNRI 711 Selat Malaka & Natuna Utara',
+          keterangan: 'Operasional Wilayah Kerja I',
         },
         {
           id: 'bbm-2',
-          namaArmada: 'KP. Hiu 17',
+          namaArmada: 'Armada Operasional 02',
           jenisBbm: 'Biosolar Non-Subsidi / HSD',
           volumeLiter: 72_200,
           nilaiRupiah: 1_010_800_000,
-          keterangan: 'Patroli Laut Natuna & Anambas',
+          keterangan: 'Operasional Wilayah Kerja II',
         },
         {
           id: 'bbm-3',
-          namaArmada: '11 Unit Speedboat Pengawas',
+          namaArmada: 'Kendaraan Dinas & Operasional Lapangan',
           jenisBbm: 'Pertamax / Pertalite',
           volumeLiter: 18_400,
           nilaiRupiah: 239_200_000,
-          keterangan: 'Operasional Satwas Batam, Bintan, Karimun, Lingga & Natuna',
+          keterangan: 'Dukungan Operasional Satuan Kerja',
         },
       ],
       paguMinusCatatan: 'Tidak terdapat pagu minus pada seluruh jenis belanja (51, 52, 53) sampai dengan akhir periode.',
@@ -346,9 +346,9 @@ export function createSeedReports(
       transaksiGantungCatatan:
         'Tidak terdapat transaksi dalam konfirmasi/gantung di aplikasi SAKTI maupun e-Rekon&LK. Sebanyak 10 rekening Virtual Account BPP seluruhnya telah direkonsiliasi nihil selisih.',
       capaianOutputFungsi:
-        'Fungsi Perlindungan Lingkungan Hidup (05): Capaian Rincian Output pengawasan sumber daya kelautan dan perikanan mencapai 53,3% dari target tahunan (64 hari operasi laut dan 13 berkas penanganan kapal perikanan ilegal).',
+        'Capaian Rincian Output layanan utama satuan kerja mencapai 53,3% dari target tahunan sesuai rencana kinerja dan realisasi anggaran periode berjalan.',
       halPentingLainnya:
-        'Pemutakhiran data spasial aset tanah menggunakan Geomarfish/ArcGIS telah dilaksanakan pada 11 bidang tanah satker.',
+        'Pemutakhiran data spasial dan inventarisasi sertifikat aset tanah telah dilaksanakan pada 11 bidang tanah satker.',
     },
     bmnRingkasan: [
       {
@@ -446,7 +446,7 @@ export function createSeedReports(
       {
         id: 'prs-1',
         kodeBarang: '117111',
-        uraian: 'Barang Konsumsi (ATK, BBM Kapal, Bahan Cetakan)',
+        uraian: 'Barang Konsumsi (ATK, BBM Operasional, Bahan Cetakan)',
         saldoAwal: 182_450_000,
         pembelianM02: 1_450_000_000,
         transferMasukM03: 0,
@@ -459,7 +459,7 @@ export function createSeedReports(
       {
         id: 'prs-2',
         kodeBarang: '117114',
-        uraian: 'Suku Cadang (Sparepart Mesin Kapal & Speedboat)',
+        uraian: 'Suku Cadang (Sparepart Mesin & Sarana Operasional)',
         saldoAwal: 230_000_000,
         pembelianM02: 493_800_000,
         transferMasukM03: 50_000_000,
@@ -489,7 +489,7 @@ export function createSeedReports(
       {
         id: 'at-301',
         kodeBidang: '3.01-3.03',
-        uraianBidang: 'Alat Besar, Angkutan Darat/Laut & Kapal Pengawas',
+        uraianBidang: 'Alat Besar, Alat Angkutan Darat/Laut & Sarana Operasional',
         kelompok: 'peralatan_mesin',
         kuantitasAwal: 48,
         kuantitasAkhir: 49,
@@ -519,7 +519,7 @@ export function createSeedReports(
       {
         id: 'at-311',
         kodeBidang: '3.11-3.19',
-        uraianBidang: 'Alat Keamanan, Deteksi Laut & Peralatan Olahraga',
+        uraianBidang: 'Alat Keamanan, Deteksi & Peralatan Pendukung',
         kelompok: 'peralatan_mesin',
         kuantitasAwal: 94,
         kuantitasAkhir: 94,
@@ -534,7 +534,7 @@ export function createSeedReports(
       {
         id: 'at-401',
         kodeBidang: '4.01 & 4.04',
-        uraianBidang: 'Bangunan Gedung Kantor, Dermaga & Tugu Titik Kontrol',
+        uraianBidang: 'Bangunan Gedung Kantor, Gudang & Tugu Titik Kontrol',
         kelompok: 'gedung_bangunan',
         kuantitasAwal: 29,
         kuantitasAkhir: 29,
@@ -579,7 +579,7 @@ export function createSeedReports(
       {
         id: 'at-701',
         kodeBidang: '7.01',
-        uraianBidang: 'Konstruksi Dalam Pengerjaan (KDP Dermaga Tambat)',
+        uraianBidang: 'Konstruksi Dalam Pengerjaan (KDP Gedung & Prasarana)',
         kelompok: 'kdp',
         kuantitasAwal: 1,
         kuantitasAkhir: 1,
@@ -602,7 +602,7 @@ export function createSeedReports(
       ekstrakomptabelBruto: 263_500_000,
       akumulasiPenyusutanEkstra: 215_000_000,
       catatanAsetLainnya:
-        'Aset Tak Berwujud meliputi perangkat lunak pemantauan kapal pengawas. BMN Dihentikan dari Penggunaan Operasional sebanyak 411 unit menunggu jadwal lelang/penghapusan bersama KPKNL Batam.',
+        'Aset Tak Berwujud meliputi perangkat lunak sistem pemantauan operasional. BMN Dihentikan dari Penggunaan Operasional sebanyak 411 unit menunggu jadwal lelang/penghapusan bersama KPKNL setempat.',
     },
     bmnRekonsiliasi: [
       {
@@ -692,7 +692,7 @@ export function createSeedReports(
       pspBelumUnit: 48,
       pspBelumNilai: 4_280_000_000,
       catatanPsp:
-        'Sebanyak 924 NUP telah ditetapkan Status Penggunaan BMN oleh KPKNL Batam/Sekjen KKP, sedangkan 48 NUP perolehan tahun berjalan dalam proses pengajuan PSP melalui SIMAN v2.',
+        'Sebanyak 924 NUP telah ditetapkan Status Penggunaan BMN oleh KPKNL/Sekretariat Jenderal, sedangkan 48 NUP perolehan tahun berjalan dalam proses pengajuan PSP melalui SIMAN v2.',
       penggunaanNilai: 141_980_000_000,
       pemanfaatanNilai: 320_000_000,
       pemindahtangananNilai: 0,
@@ -703,11 +703,11 @@ export function createSeedReports(
       hilangUnit: 0,
       temuanBpkImbNup: 37,
       tindakLanjutBpk:
-        'Tindak lanjut temuan BPK terkait kelengkapan IMB/PBG sebanyak 37 NUP bangunan sedang dikoordinasikan bersama Dinas Cipta Karya dan Tata Ruang Kota Batam serta pemerintah daerah satwas.',
+        'Tindak lanjut temuan BPK terkait kelengkapan IMB/PBG sebanyak 37 NUP bangunan sedang dikoordinasikan bersama dinas tata ruang dan pemerintah daerah setempat.',
       permasalahanBmn:
-        'Proses balik nama sertifikat tanah Satwas Natuna dan penerbitan PBG untuk 37 NUP bangunan pos pengawasan memerlukan sinkronisasi batas lahan dan dokumen teknis daerah.',
+        'Proses balik nama sertifikat tanah unit kerja wilayah dan penerbitan PBG untuk 37 NUP bangunan layanan memerlukan sinkronisasi batas lahan dan dokumen teknis daerah.',
       langkahStrategis:
-        'Percepatan verifikasi SIMAN v2 untuk 48 NUP belum PSP, pengusulan lelang penghapusan 411 unit aset dihentikan kepada KPKNL Batam, serta opname fisik persediaan secara berkala tiap akhir triwulan.',
+        'Percepatan verifikasi SIMAN v2 untuk 48 NUP belum PSP, pengusulan lelang penghapusan 411 unit aset dihentikan kepada KPKNL setempat, serta opname fisik persediaan secara berkala tiap akhir triwulan.',
     },
   };
 
@@ -724,10 +724,10 @@ export function createSeedReports(
     updatedAtIso: '2026-10-08T14:20:00.000Z',
     identitas: {
       ...sem1.identitas,
-      nomorSptjm: 'B-1589/PSDKP.BATAM/KU.110/X/2026',
+      nomorSptjm: 'B-002/SATKER-000000/KU.110/X/2026',
       tanggalLaporan: '2026-10-09',
       ringkasanNarasi:
-        'Sampai dengan Triwulan III TA 2026 (30 September 2026), penyerapan belanja mencapai 74,18% dengan tambahan pengadaan peralatan pengawasan dan suku cadang kapal.',
+        'Sampai dengan Triwulan III TA 2026 (30 September 2026), penyerapan belanja mencapai 74,18% dengan tambahan pengadaan peralatan operasional dan suku cadang.',
     },
     lra: {
       ...sem1.lra,
@@ -821,7 +821,7 @@ export function createBlankReportWorkspace(params: {
     identitas: {
       nomorSptjm: '',
       tanggalLaporan: new Date().toISOString().slice(0, 10),
-      kotaPenetapan: 'Batam',
+      kotaPenetapan: 'Kota Contoh',
       tahunSebelumnya: params.fiscalYear - 1,
       kataPengantar: '',
       pernyataanTanggungJawab: '',

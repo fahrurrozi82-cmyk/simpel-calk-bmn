@@ -20,6 +20,7 @@ import type {
   BmnRekonsiliasiRow,
   BmnRingkasanRow,
   DipaRevisionRow,
+  FinalizationRole,
   ModuleKey,
   NeracaValues,
   PrioritasRoRow,
@@ -40,17 +41,27 @@ export function loadLocalWorkspace(): {
   try {
     const rawSatker = localStorage.getItem(LOCAL_SATKER_KEY);
     const rawReports = localStorage.getItem(LOCAL_REPORTS_KEY);
-    const satker: SatkerProfile = rawSatker
-      ? (JSON.parse(rawSatker) as SatkerProfile)
-      : structuredClone(DEFAULT_SATKER_PROFILE);
-    const reports: ReportWorkspaceData[] = rawReports
-      ? (JSON.parse(rawReports) as ReportWorkspaceData[])
-      : createSeedReports(satker.ownerId, satker.id);
+    const parsedSatker = rawSatker ? (JSON.parse(rawSatker) as SatkerProfile) : null;
+    const isUntouchedLegacySatker =
+      parsedSatker?.id === 'satker-psdkp-batam-325156' &&
+      parsedSatker?.kodeSatker === '325156' &&
+      parsedSatker?.namaSatker === 'Pangkalan PSDKP Batam';
 
-    if (!rawSatker) {
+    const satker: SatkerProfile =
+      parsedSatker && !isUntouchedLegacySatker
+        ? parsedSatker
+        : structuredClone(DEFAULT_SATKER_PROFILE);
+
+    const parsedReports = rawReports ? (JSON.parse(rawReports) as ReportWorkspaceData[]) : null;
+    const reports: ReportWorkspaceData[] =
+      parsedReports && !isUntouchedLegacySatker
+        ? parsedReports
+        : createSeedReports(satker.ownerId, satker.id);
+
+    if (!rawSatker || isUntouchedLegacySatker) {
       localStorage.setItem(LOCAL_SATKER_KEY, JSON.stringify(satker));
     }
-    if (!rawReports) {
+    if (!rawReports || isUntouchedLegacySatker) {
       localStorage.setItem(LOCAL_REPORTS_KEY, JSON.stringify(reports));
     }
     return { satker, reports };
@@ -103,6 +114,13 @@ function packReportModules(
         basisAkuntansi: report.identitas.basisAkuntansi.slice(0, 5000),
         dasarPengukuran: report.identitas.dasarPengukuran.slice(0, 5000),
         kebijakanAkuntansi: report.identitas.kebijakanAkuntansi.slice(0, 5000),
+        ...(report.finalization
+          ? {
+              finalizationRole: report.finalization.role,
+              finalizationNote: report.finalization.note.slice(0, 1000),
+              finalizedAtIso: report.finalization.finalizedAtIso.slice(0, 40),
+            }
+          : {}),
       },
     },
     {
@@ -455,7 +473,7 @@ export async function loadCloudWorkspace(uid: string): Promise<{
             tahunSebelumnya: Number(sv.tahunSebelumnya ?? rebuilt.fiscalYear - 1),
             nomorSptjm: nar.nomorSptjm ?? '',
             tanggalLaporan: nar.tanggalLaporan ?? '',
-            kotaPenetapan: nar.kotaPenetapan ?? 'Batam',
+            kotaPenetapan: nar.kotaPenetapan ?? 'Kota Contoh',
             kataPengantar: nar.kataPengantar ?? '',
             pernyataanTanggungJawab: nar.pernyataanTanggungJawab ?? '',
             ringkasanNarasi: nar.ringkasanNarasi ?? '',
@@ -464,6 +482,17 @@ export async function loadCloudWorkspace(uid: string): Promise<{
             dasarPengukuran: nar.dasarPengukuran ?? '',
             kebijakanAkuntansi: nar.kebijakanAkuntansi ?? '',
           };
+          if (
+            nar.finalizationRole === 'Operator' ||
+            nar.finalizationRole === 'PPK' ||
+            nar.finalizationRole === 'KPA'
+          ) {
+            rebuilt.finalization = {
+              role: nar.finalizationRole as FinalizationRole,
+              note: nar.finalizationNote ?? '',
+              finalizedAtIso: nar.finalizedAtIso ?? rebuilt.updatedAtIso,
+            };
+          }
         } else if (key === 'calk_lra') {
           rebuilt.lra = {
             pnbpAnggaran: Number(sv.pnbpAnggaran ?? 0),

@@ -31,6 +31,7 @@ export type CaLKTab =
 
 interface CaLKEditorProps {
   report: ReportWorkspaceData;
+  satkerKode: string;
   activeTab: CaLKTab;
   onSelectTab: (tab: CaLKTab) => void;
   onChange: (updater: (prev: ReportWorkspaceData) => ReportWorkspaceData) => void;
@@ -51,6 +52,7 @@ export function isCaLKModule(key: ModuleKey): key is CaLKTab {
 
 export function CaLKEditor({
   report,
+  satkerKode,
   activeTab,
   onSelectTab,
   onChange,
@@ -130,7 +132,7 @@ export function CaLKEditor({
                     identitas: { ...prev.identitas, nomorSptjm: val },
                   }))
                 }
-                placeholder="B-1042/PSDKP.BATAM/KU.110/VII/2026"
+                placeholder={`B-001/SATKER-${satkerKode || '000000'}/KU.110/VII/${report.fiscalYear}`}
               />
               <TextField
                 label="Tanggal Penetapan Laporan (YYYY-MM-DD)"
@@ -498,7 +500,7 @@ export function CaLKEditor({
                             id: `dipa-${Date.now()}`,
                             revisiKe: `Revisi ke-${prev.lra.revisiDipa.length}`,
                             tanggal: new Date().toISOString().slice(0, 10),
-                            nomorSpDipa: `SP DIPA-032.05.2.325156/${prev.fiscalYear}`,
+                            nomorSpDipa: `SP DIPA-000.00.2.${satkerKode || '000000'}/${prev.fiscalYear}`,
                             digitalStamp: '',
                             paguAnggaran: lraSum.totalBelanjaAnggaran,
                           },
