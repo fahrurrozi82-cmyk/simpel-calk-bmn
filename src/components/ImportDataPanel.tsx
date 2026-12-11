@@ -26,6 +26,8 @@ import {
   downloadTemplateDataDukungExcel,
   readXlsxToMatrices,
 } from '../lib/dataImportExcel.ts';
+import { readPdfToPages } from '../lib/dataImportPdf.ts';
+import { parsePdfPages } from '../lib/dataImportPdfParser.ts';
 import type { ReportWorkspaceData, SatkerProfile } from '../lib/types.ts';
 
 interface ImportHistoryEntry {
@@ -131,8 +133,26 @@ export const ImportDataPanel: React.FC<ImportDataPanelProps> = ({
           csvHint,
           targetScope,
         });
+      } else if (lower.endsWith('.pdf') || file.type === 'application/pdf') {
+        const buffer = await file.arrayBuffer();
+        const pages = await readPdfToPages(buffer);
+        const hasReadableText = pages.some((p) => p.rows.length > 0);
+        if (!hasReadableText) {
+          setParseError(
+            'Berkas PDF tidak memiliki lapisan teks yang dapat dibaca (kemungkinan hasil scan gambar). Gunakan PDF berbasis teks (CaLK/LBMN/SAKTI) atau format Excel/CSV.',
+          );
+          setParsedResult(null);
+          return;
+        }
+        parsed = parsePdfPages({
+          fileName: file.name,
+          pages,
+          currentReport: report,
+          targetScope,
+          csvHint,
+        });
       } else {
-        setParseError('Format berkas belum didukung. Unggah berkas Excel (.xlsx) atau CSV/TSV (.csv).');
+        setParseError('Format berkas belum didukung. Unggah berkas Excel (.xlsx), CSV/TSV (.csv), atau PDF (.pdf).');
         setParsedResult(null);
         return;
       }
@@ -140,12 +160,12 @@ export const ImportDataPanel: React.FC<ImportDataPanelProps> = ({
       setParsedResult(parsed);
       setSelectedSections(parsed.detectedSections);
       if (parsed.detectedSections.length === 0) {
-        setParseError(parsed.warnings[0] ?? 'Berkas tidak memuat kolom CaLK atau BMN yang dikenali.');
+        setParseError(parsed.warnings[0] ?? 'Berkas tidak memuat tabel CaLK atau BMN yang dikenali.');
       }
     } catch (err) {
       console.error(err);
       setParseError(
-        'Gagal membaca struktur file Excel/CSV. Pastikan file tidak terenkripsi password dan berformat .xlsx/.csv yang valid.',
+        'Gagal membaca struktur file Excel/CSV/PDF. Pastikan file tidak terenkripsi password dan berformat .xlsx, .csv, atau .pdf yang valid.',
       );
       setParsedResult(null);
     } finally {
@@ -247,7 +267,7 @@ export const ImportDataPanel: React.FC<ImportDataPanelProps> = ({
           </h1>
           <p className="mt-0.5 text-sm text-slate-600">
             Perbarui angka LRA, Neraca, LO, LPE, Persediaan, Aset Tetap, dan Tabel 65 untuk periode{' '}
-            <span className="font-semibold text-slate-800">{periodInfo.shortLabel}</span> dari file Excel atau CSV.
+            <span className="font-semibold text-slate-800">{periodInfo.shortLabel}</span> dari file Excel, CSV, atau PDF.
           </p>
         </div>
 
@@ -367,7 +387,7 @@ export const ImportDataPanel: React.FC<ImportDataPanelProps> = ({
 
           <div>
             <label htmlFor="csv-hint-select" className="mb-1.5 block text-xs font-semibold text-slate-700">
-              Pemetaan Jenis Tabel (Khusus File CSV/TSV)
+              Pemetaan Jenis Tabel (File CSV / PDF Parsial)
             </label>
             <select
               id="csv-hint-select"
@@ -405,9 +425,9 @@ export const ImportDataPanel: React.FC<ImportDataPanelProps> = ({
         {/* Zona Upload Drag & Drop */}
         <div className="border border-slate-200 bg-white p-5 lg:col-span-2 flex flex-col justify-between">
           <div>
-            <h2 className="text-sm font-bold text-slate-900">2. Unggah Berkas Data Dukung (.xlsx / .csv)</h2>
+            <h2 className="text-sm font-bold text-slate-900">2. Unggah Berkas Data Dukung (.xlsx / .csv / .pdf)</h2>
             <p className="mt-0.5 text-xs text-slate-500">
-              Mendukung workbook Template Data Dukung SIMPEL, file hasil ekspor Excel SIMPEL, maupun CSV tabel SAKTI / SIMAK-BMN.
+              Mendukung workbook Template Data Dukung SIMPEL, hasil ekspor Excel/PDF SIMPEL, dokumen PDF CaLK &amp; LBMN resmi, maupun CSV SAKTI / SIMAK-BMN.
             </p>
           </div>
 
@@ -428,7 +448,7 @@ export const ImportDataPanel: React.FC<ImportDataPanelProps> = ({
             <p className="mt-3 text-sm font-semibold text-slate-900">
               {isParsing
                 ? 'Membaca dan memetakan baris laporan...'
-                : 'Seret file Excel (.xlsx) atau CSV ke area ini'}
+                : 'Seret file Excel (.xlsx), CSV, atau PDF (.pdf) ke area ini'}
             </p>
             <p className="mt-1 text-xs text-slate-500">
               Seluruh pemrosesan dilakukan di peramban Anda sebelum diterapkan ke laporan.
@@ -436,7 +456,7 @@ export const ImportDataPanel: React.FC<ImportDataPanelProps> = ({
             <input
               ref={fileInputRef}
               type="file"
-              accept=".xlsx,.xls,.csv,.tsv,.txt"
+              accept=".xlsx,.xls,.csv,.tsv,.txt,.pdf"
               onChange={handleFileChange}
               className="hidden"
               aria-label="Pilih Berkas Data Dukung"
@@ -448,7 +468,7 @@ export const ImportDataPanel: React.FC<ImportDataPanelProps> = ({
               className="mt-4 inline-flex h-10 items-center gap-2 bg-blue-900 px-5 text-xs font-semibold text-white hover:bg-blue-800 disabled:opacity-50"
             >
               <FileUp className="h-4 w-4" />
-              Pilih Berkas Excel / CSV
+              Pilih Berkas Excel / CSV / PDF
             </button>
           </div>
 
@@ -465,22 +485,27 @@ export const ImportDataPanel: React.FC<ImportDataPanelProps> = ({
       {parsedResult && (
         <div className="border border-slate-200 bg-white">
           <div className="flex flex-col gap-3 border-b border-slate-200 p-5 lg:flex-row lg:items-center lg:justify-between">
-            <div>
+            <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                <span className="font-mono font-semibold text-slate-800">{parsedResult.fileName}</span>
+                <span className="shrink-0 border border-slate-300 bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-slate-700">
+                  {parsedResult.fileType}
+                </span>
+                <span className="font-mono font-semibold text-slate-800 [overflow-wrap:anywhere]">
+                  {parsedResult.fileName}
+                </span>
                 <span>·</span>
-                <span>{parsedResult.detectedFormatLabel}</span>
+                <span className="shrink-0">{parsedResult.detectedFormatLabel}</span>
               </div>
               <h2 className="mt-1 text-base font-bold text-slate-900">
                 Pratinjau Pembaruan Data Sebelum Diterapkan
               </h2>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setParsedResult(null)}
-                className="inline-flex h-10 items-center border border-slate-300 bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                className="inline-flex h-10 shrink-0 items-center border border-slate-300 bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-slate-50"
               >
                 Batal
               </button>
@@ -488,7 +513,7 @@ export const ImportDataPanel: React.FC<ImportDataPanelProps> = ({
                 type="button"
                 disabled={isLocked || selectedSections.length === 0}
                 onClick={handleApply}
-                className="inline-flex h-10 items-center gap-2 bg-emerald-700 px-5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+                className="inline-flex h-10 shrink-0 items-center gap-2 bg-emerald-700 px-5 text-xs font-semibold whitespace-nowrap text-white hover:bg-emerald-800 disabled:opacity-50"
               >
                 <CheckCircle2 className="h-4 w-4" />
                 Terapkan ke Laporan ({selectedSections.length} Modul)

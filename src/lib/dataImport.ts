@@ -53,7 +53,8 @@ export interface ImportChangePreview {
 
 export interface ImportParseResult {
   fileName: string;
-  fileType: 'xlsx' | 'csv';
+  fileType: 'xlsx' | 'csv' | 'pdf';
+  pageCount?: number;
   detectedFormatLabel: string;
   detectedSections: ImportSectionId[];
   warnings: string[];
@@ -105,7 +106,7 @@ export function parseIndonesianNumber(val: unknown): number | null {
     raw = raw.slice(1).trim();
   }
 
-  raw = raw.replace(/^rp\.?\s*/i, '').replace(/\s+/g, '');
+  raw = raw.replace(/^rp\.?\s*/i, '').replace(/\s+/g, '').replace(/[.,;:]+$/, '');
   if (!raw || !/\d/.test(raw)) return null;
 
   // Handle Indonesian "1.425.000,50" vs US "1,425,000.50" vs integer "1.425.000"
@@ -179,7 +180,7 @@ export function parseCsvToMatrix(csvText: string): unknown[][] {
   return matrix;
 }
 
-const NERACA_CAT_MAP: Array<{ cat: string; key: keyof NeracaValues; label: string; absOnly?: boolean }> = [
+export const NERACA_CAT_MAP: Array<{ cat: string; key: keyof NeracaValues; label: string; absOnly?: boolean }> = [
   { cat: 'C.1', key: 'kasBendaharaPengeluaran', label: 'Kas di Bendahara Pengeluaran' },
   { cat: 'C.2', key: 'kasBendaharaPenerimaan', label: 'Kas di Bendahara Penerimaan' },
   { cat: 'C.3', key: 'kasLainnyaSetaraKas', label: 'Kas Lainnya dan Setara Kas' },
@@ -212,7 +213,7 @@ const NERACA_CAT_MAP: Array<{ cat: string; key: keyof NeracaValues; label: strin
   { cat: 'C.30', key: 'ekuitas', label: 'Ekuitas' },
 ];
 
-const LO_CAT_MAP: Array<{ cat: string; key: keyof LoValues; label: string }> = [
+export const LO_CAT_MAP: Array<{ cat: string; key: keyof LoValues; label: string }> = [
   { cat: 'D.1', key: 'pendapatanPnbpLo', label: 'Pendapatan Negara Bukan Pajak (PNBP - LO)' },
   { cat: 'D.2', key: 'bebanPegawai', label: 'Beban Pegawai' },
   { cat: 'D.3', key: 'bebanPersediaan', label: 'Beban Persediaan' },
@@ -837,7 +838,7 @@ function parseBmnLainnyaPspRows(rows: unknown[][], result: ImportParseResult): b
   return false;
 }
 
-function buildChangesPreview(
+export function buildChangesPreview(
   current: ReportWorkspaceData,
   parsed: ImportParseResult,
 ): ImportChangePreview[] {
